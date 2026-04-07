@@ -1,0 +1,52 @@
+prompt1:
+we are in a new Phoenix API-only project called quiz_app with PostgreSQL. Create the following Ecto schemas and migrations:
+
+Quiz (title, description)
+Question (quiz_id FK, body:text, explanation:text, position:integer)
+Option (question_id FK, body:text, is_correct:boolean)
+User (name, email)
+Attempt (user_id FK, quiz_id FK, score:integer, total:integer, percentage:float, feedback:string, completed_at:utc_datetime)
+Answer (attempt_id FK, question_id FK, selected_option_id FK, is_correct:boolean)
+Notification (attempt_id FK, type:string default "email", status:string default "pending", sent_at:utc_datetime)
+
+Add proper indexes on all foreign keys. Create a seeds.exs with 2 quizzes (AI Agent Fundamentals, Prompt Engineering), each with 5+ multiple-choice questions about AI dev concepts. Include 2 seed users.
+
+
+prompt2:
+Create a Phoenix JSON API with these endpoints using proper contexts (Quizzes context, Attempts context):
+GET /api/quizzes — list all quizzes (id, title, description only)
+GET /api/quizzes/:id — full quiz with questions and options, but EXCLUDE is_correct from options
+POST /api/quizzes — create a new quiz with nested questions and options
+POST /api/attempts — start attempt (params: user_id, quiz_id). Return attempt + questions/options (no answers)
+POST /api/attempts/:id/submit — accept map of %{question_id => selected_option_id}, score it, calculate percentage, generate feedback (80%+ encouraging, 60-79% motivational, <60% improvement), save answers, update attempt, trigger async email notification
+GET /api/users/:user_id/attempts — all attempts for a user
+GET /api/attempts/:id — detailed result with question-by-question breakdown (correctness + explanation)
+GET /api/users/:user_id/stats — aggregate stats (total_attempts, average_score, average_percentage)
+Use proper error handling, changeset validation, and return appropriate HTTP status codes. Use fallback controller for error handling.
+
+prompt3:
+Set up Swoosh for mocked email notifications:
+
+Configure Swoosh with Local adapter (dev) so no real emails are sent
+Create a QuizApp.Notifications module that: builds a Swoosh email with user name, email, quiz title, score, percentage, feedback, timestamp
+Create a QuizApp.Workers.NotificationWorker module that sends the email via Task.Supervisor (add a QuizApp.TaskSupervisor to the application supervision tree), updates notification status to "sent" or "failed", handles errors gracefully so submission never fails if email fails
+Call this worker from the submit endpoint after scoring
+Add retry logic: if sending fails, mark as "failed" and log the error
+
+prompt4:
+Write ExUnit tests covering:
+
+Scoring logic — submit 5 answers, verify score calculation and percentage
+Feedback logic — test all 3 tiers (80%+, 60-79%, <60%)
+Async notification — test that submitting triggers a notification record with "pending" then "sent" status
+Quiz listing — verify correct answers are NOT exposed in GET /api/quizzes/:id
+Attempt retrieval — verify question-by-question breakdown includes explanations
+
+prompt5:
+Review the codebase for production-readiness:
+
+Add input validation — reject missing/invalid params with 422 errors
+Add unique constraint on user email
+Make sure seeds run cleanly: mix ecto.reset && mix run priv/repo/seeds.exs
+Run mix test and fix any failures
+Add brief @moduledoc to each context module
