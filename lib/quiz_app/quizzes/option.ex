@@ -17,4 +17,10 @@ defmodule QuizApp.Quizzes.Option do
     |> validate_required([:body, :question_id])
     |> foreign_key_constraint(:question_id)
   end
+
+  def create_changeset(option, attrs) do
+    option
+    |> cast(attrs, [:body, :is_correct])
+    |> validate_required([:body])
+  end
 end

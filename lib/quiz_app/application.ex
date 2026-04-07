@@ -12,8 +12,7 @@ defmodule QuizApp.Application do
       QuizApp.Repo,
       {DNSCluster, query: Application.get_env(:quiz_app, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: QuizApp.PubSub},
-      # Start a worker by calling: QuizApp.Worker.start_link(arg)
-      # {QuizApp.Worker, arg},
+      {Task.Supervisor, name: QuizApp.TaskSupervisor},
       # Start to serve requests, typically the last entry
       QuizAppWeb.Endpoint
     ]

@@ -7,6 +7,15 @@ defmodule QuizAppWeb.Router do
 
   scope "/api", QuizAppWeb do
     pipe_through :api
+
+    resources "/quizzes", QuizController, only: [:index, :show, :create]
+
+    post "/attempts", AttemptController, :create
+    get "/attempts/:id", AttemptController, :show
+    post "/attempts/:id/submit", AttemptController, :submit
+
+    get "/users/:user_id/attempts", UserController, :attempts
+    get "/users/:user_id/stats", UserController, :stats
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

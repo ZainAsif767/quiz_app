@@ -17,4 +17,11 @@ defmodule QuizApp.Quizzes.Quiz do
     |> cast(attrs, [:title, :description])
     |> validate_required([:title])
   end
+
+  def create_changeset(quiz, attrs) do
+    quiz
+    |> cast(attrs, [:title, :description])
+    |> validate_required([:title])
+    |> cast_assoc(:questions, with: &QuizApp.Quizzes.Question.create_changeset/2)
+  end
 end
